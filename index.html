@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Food Deals Hub</title>
+<!-- hub-build: dropdowns-v2 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -96,6 +97,26 @@ footer{color:var(--mut);font-size:12px;margin-top:24px}
 .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .chips button .c{opacity:.75;font-weight:500;margin-left:3px}
 .hidden{display:none!important}
+/* dropdowns */
+details.dd{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden;border-top:5px solid var(--c,var(--acc))}
+details.dd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:56px;user-select:none;-webkit-user-select:none}
+details.dd>summary::-webkit-details-marker{display:none}
+details.dd>summary:active{background:var(--card2)}
+details.dd[open]>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--c,var(--acc)) 20%,transparent),transparent 75%);border-bottom:1px solid var(--line)}
+.chev{margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--mut);font-size:14px;transition:transform .18s}
+details.dd[open]>summary .chev{transform:rotate(180deg)}
+.sinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sinfo .nm{font-weight:700;font-size:17px}
+.sinfo .sub2{font-size:12.5px;color:var(--mut)}
+.sinfo .sub2 .soon{color:var(--warn);font-weight:600}
+details.dd>.body{padding:0 0 2px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.filters .full{grid-column:1/-1}
+.secdd>summary h2{font-size:20px;margin:0}
+.secdd{border-top-width:4px}
+.toolbar{display:flex;justify-content:flex-end;gap:8px;margin:6px 0 0}
+.toolbar button{font-size:13px;padding:7px 12px}
+
 </style>
 </head>
 <body>
@@ -108,30 +129,36 @@ footer{color:var(--mut);font-size:12px;margin-top:24px}
   <a href="#today">🔥 Today</a><a href="#upcoming">📅 Upcoming</a><a href="#apps">📱 Apps</a><a href="#planner">🧾 Meal planner</a><a href="#install">⬇️ Install</a><a href="#sources">ℹ️ Sources</a>
 </nav>
 
-<div class="bar"><input id="q" type="search" placeholder="Filter deals (pizza, chicken, coffee, BOGO…)" aria-label="Filter deals"></div>
-<div class="bar"><select id="storeSel" aria-label="Store filter"><option value="">All stores</option></select></div>
-
-<div class="chips" id="chChips" role="group" aria-label="Order channel filter"></div>
+<div class="filters">
+  <input class="full" id="q" type="search" placeholder="🔎 Search deals (pizza, chicken, coffee, BOGO…)" aria-label="Search deals">
+  <select id="storeSel" aria-label="Store filter"><option value="">All stores</option></select>
+  <select id="chSel" aria-label="Order channel filter"></select>
+</div>
 <section id="today">
   <h2>Today's Deals <small id="todayLbl"></small></h2>
+  <div class="toolbar"><button type="button" class="ghost sm" data-expand="today">Expand all</button><button type="button" class="ghost sm" data-collapse="today">Collapse all</button></div>
   <p class="lead">Deals valid today. Every card shows the store, when it ends, how to order (Online/App, Delivery, Carryout/Pickup, Drive-thru, In-store) and where it came from.</p>
   <div id="todayList"></div>
 </section>
 
 <section id="upcoming">
   <h2>Upcoming Deals <small>this week &amp; beyond · by start date</small></h2>
+  <div class="toolbar"><button type="button" class="ghost sm" data-expand="up">Expand all</button><button type="button" class="ghost sm" data-collapse="up">Collapse all</button></div>
   <p class="lead">Deals that start after today, grouped by store (stores ordered by earliest start).</p>
   <div id="upList"></div>
 </section>
 
 <section id="apps">
-  <h2>Food apps</h2>
+  <details class="dd secdd" id="appsDD"><summary><h2>📱 Food apps</h2><small class="sm-t" id="appsCount"></small><span class="chev" aria-hidden="true">▾</span></summary>
+  <div class="body" style="padding:10px 12px 12px">
   <p class="lead">Tap a tile to open the app (opens the site if you don't have it). “Get app” searches the App Store.</p>
   <div class="grid" id="appGrid"></div>
+  </div></details>
 </section>
 
 <section id="planner">
-  <h2>Meal planner <small>Walmart vs Publix</small></h2>
+  <details class="dd secdd" id="plannerDD"><summary><h2>🧾 Meal planner</h2><small class="sm-t">Walmart vs Publix</small><span class="chev" aria-hidden="true">▾</span></summary>
+  <div class="body" style="padding:10px 12px 12px">
   <p class="lead">Paste meals or an ingredient list (one per line or comma-separated, e.g. <i>“tacos”</i>, <i>“2 lb ground beef”</i>, <i>“eggs, bacon, butter”</i>). Prices are from the table at the bottom of this section (dated, sourced) plus anything you add. Saved on this phone.</p>
   <textarea id="meals" placeholder="Tonight: spaghetti&#10;2 lb ground beef&#10;onions&#10;eggs, bacon, bread"></textarea>
   <div class="bar"><button id="goBtn">Compare prices</button><button class="ghost" id="clrBtn">Clear</button></div>
@@ -146,6 +173,7 @@ footer{color:var(--mut);font-size:12px;margin-top:24px}
     <p class="sm-t">Walmart: walmart.com online price on Dec 7, 2026 (no store selected — your Huntsville store may differ). Publix: weekly-ad sale price, Dec 3–9, 2026 (Lakeland FL ad, as listed by WeeklyAdBook; Alabama stores may differ; sale prices only — Publix regular prices were not available). Sizes/brands differ, see notes.</p>
     <div id="ptable"></div>
   </details>
+  </div></details>
 </section>
 
 <section id="install">
@@ -201,7 +229,8 @@ function safeUrl(u){return /^https?:\/\//.test(u)?u:"#"}
 
 /* ---------- deal rendering ---------- */
 var CH_CLASS={"Online/App":"online","Delivery":"delivery","Carryout/Pickup":"carryout","Drive-thru":"drivethru","In-store":"instore","Check details":"check"};
-var CH_FILTERS=[["","All"],["Online/App","Online"],["Drive-thru","Drive-thru"],["In-store","In-store"],["Carryout/Pickup","Carryout"]];
+var CH_FILTERS=[["","All"],["Online/App","Online"],["Drive-thru","Drive-thru"],["In-store","In-store"],["Carryout/Pickup","Carryout"],["Check details","Check details"]];
+var FILTERING=false;
 var CHSEL="";
 var LIMIT=6;
 function dealHTML(d,mode){
@@ -226,17 +255,27 @@ function orderStores(g,mode){
   names.sort(function(a,b){var pa=PRIORITY.indexOf(a),pb=PRIORITY.indexOf(b);if(pa<0)pa=99;if(pb<0)pb=99;if(pa!==pb)return pa-pb;return g[b].length-g[a].length||(a<b?-1:1)});
   return names;
 }
+function soonestText(arr){
+  var ends=arr.map(function(d){return d.e}).filter(Boolean).sort();
+  var posted=arr.every(function(d){return d.n&&/ad not posted/.test(d.n)});
+  if(!ends.length)return posted?'not posted yet':'all ongoing';
+  var e=ends[0],left=dayDiff(TODAY,e);
+  var txt=(left===0?'ends TODAY':left<0?'ended ':'ends ')+(left<0?'':fmt(e));
+  return '<span class="'+(left<=1?'soon':'')+'">'+txt+'</span>'+(arr.some(function(d){return !d.e})?' · some ongoing':'');
+}
 function renderStores(list,mode,el){
   var g=groupBy(list,"s"),names=orderStores(g,mode),h="";
+  var open=LS.get("fh_open",{});
   names.forEach(function(s,i){
     var arr=g[s].slice();
     if(mode==="up")arr.sort(function(a,b){return a.a<b.a?-1:a.a>b.a?1:0});
     else arr.sort(function(a,b){var ea=a.e||"9999",eb=b.e||"9999";return ea<eb?-1:ea>eb?1:0});
-    var id="st_"+mode+"_"+i;
-    h+='<div class="store" style="--c:'+colorOf(s)+'"><div class="hd"><span class="dot"></span><span class="nm">'+esc(s)+'</span><span class="ct">'+arr.length+' deal'+(arr.length>1?'s':'')+'</span></div>';
+    var key=mode+"|"+s,id="st_"+mode+"_"+i;
+    var isOpen=!!open[key]||FILTERING;
+    h+='<details class="dd store" style="--c:'+colorOf(s)+'" data-key="'+esc(key)+'"'+(isOpen?' open':'')+'><summary><span class="dot"></span><span class="sinfo"><span class="nm">'+esc(s)+'</span><span class="sub2">'+arr.length+' deal'+(arr.length>1?'s':'')+' · '+soonestText(arr)+'</span></span><span class="chev" aria-hidden="true">▾</span></summary><div class="body">';
     arr.forEach(function(d,k){h+='<div class="'+(k>=LIMIT?'xtra '+id+' hidden':'')+'">'+dealHTML(d,mode)+'</div>'});
     if(arr.length>LIMIT)h+='<button class="more" data-more="'+id+'" data-n="'+(arr.length-LIMIT)+'">Show all '+arr.length+' deals ▾</button>';
-    h+='</div>';
+    h+='</div></details>';
   });
   el.innerHTML=h||'<div class="empty">Nothing matches.</div>';
 }
@@ -252,12 +291,14 @@ function filtered(){
 function renderChips(){
   var st=$("storeSel").value,q=$("q").value.trim().toLowerCase();
   var base=DEALS.filter(function(d){return (!st||d.s===st)&&(!q||(d.s+" "+d.t+" "+d.d+" "+(d.c||"")).toLowerCase().indexOf(q)>=0)&&!expired(d)});
-  $("chChips").innerHTML=CH_FILTERS.map(function(f){
+  var sel=$("chSel");
+  sel.innerHTML=CH_FILTERS.map(function(f){
     var n=f[0]?base.filter(function(d){return (d.ch||[]).indexOf(f[0])>=0}).length:base.length;
-    return '<button type="button" data-ch="'+f[0]+'" aria-pressed="'+(CHSEL===f[0])+'">'+f[1]+'<span class="c">'+n+'</span></button>';
+    return '<option value="'+f[0]+'"'+(CHSEL===f[0]?' selected':'')+'>'+(f[0]?'':'')+f[1]+' ('+n+')</option>';
   }).join('');
 }
 function renderDeals(){
+  FILTERING=!!($("q").value.trim()||$("storeSel").value||CHSEL);
   renderChips();
   var all=filtered();
   var t=all.filter(active),u=all.filter(upcoming);
@@ -432,7 +473,7 @@ function init(){
   renderManual();
   if($("meals").value.trim())runPlanner();
   $("q").addEventListener("input",renderDeals);sel.addEventListener("change",renderDeals);
-  $("chChips").addEventListener("click",function(e){var b=e.target.closest("button[data-ch]");if(!b)return;CHSEL=b.getAttribute("data-ch");renderDeals()});
+  $("chSel").addEventListener("change",function(){CHSEL=$("chSel").value;renderDeals()});
   $("goBtn").addEventListener("click",runPlanner);
   $("clrBtn").addEventListener("click",function(){$("meals").value="";LS.set("fh_meals","");runPlanner()});
   $("mAdd").addEventListener("click",function(){
@@ -445,6 +486,27 @@ function init(){
   });
   $("mList").addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;var man=LS.get("fh_prices",[]);man.splice(+b.getAttribute("data-del"),1);LS.set("fh_prices",man);renderManual();runPlanner()});
   $("gaps").innerHTML="<b>How these were gathered (Dec 7, 2026):</b> public pages only \u2014 no Walmart/Publix account sign-in.<ul style=\"padding-left:18px;margin:6px 0\">\n<li><b>Publix:</b> the official publix.com weekly ad is script-driven and could not be read, so items come from the <a href=\"https://weeklyadbook.com/publix-weekly-ad/\" target=\"_blank\" rel=\"noopener\">WeeklyAdBook</a> copy of the <b>Dec 3\u20139 ad for the Lakeland, FL area</b>. weeklyads2.com and publix-weekly-ad.com list Alabama on the same Dec 3\u20139 cycle, but <b>your Huntsville store's prices can differ</b> \u2014 confirm in the <a href=\"https://www.publix.com/savings/weekly-ad\" target=\"_blank\" rel=\"noopener\">official ad</a>. Food items only; household, health, pet &amp; alcohol deals left out.</li>\n<li><b>Walmart:</b> rollbacks are the walmart.com \u201cFood Rollbacks\u201d page prices at fetch time (no store selected, 66 of 279 items captured \u2014 <a href=\"https://www.walmart.com/shop/deals/food/rollbacks\" target=\"_blank\" rel=\"noopener\">see all</a>). Walmart does not publish rollback end dates, so they show as ongoing. Walmart's weekly ad was not loaded.</li>\n<li><b>Domino's:</b> dominos.com coupon page returned 404 to a plain fetch, so details come from NRN / EatDrinkDeals. An Australian \u201cDeal Drop Week\u201d (50% off, Dec 7\u201313) also appeared in search \u2014 it is <b>not</b> a US deal and is excluded.</li>\n<li>Planner prices: Walmart search was throttled after ~10 lookups, so the table is limited to those items plus the rollback list. Publix prices are weekly-ad sale prices only.</li>\n<li>No dated, verified deal found for: Chick-fil-A, Chipotle, Kroger, Aldi, Trader Joe's, Instacart, Grubhub, Gopuff \u2014 open their tiles for current offers.</li>\n<li>Community-reported or targeted offers are labeled as such. Subway's is Slickdeals community-posted.</li></ul>";
+  // remember which store dropdowns are open
+  document.addEventListener("toggle",function(e){
+    var t=e.target; if(!t||!t.classList)return;
+    if(t.classList.contains("store")){
+      if(FILTERING)return; // auto-opened by a filter: don't overwrite saved preference
+      var o=LS.get("fh_open",{}); if(t.open)o[t.getAttribute("data-key")]=1; else delete o[t.getAttribute("data-key")]; LS.set("fh_open",o);
+    } else if(t.id==="plannerDD"){ LS.set("fh_planner_open",t.open?1:0); }
+  },true);
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-expand],[data-collapse]"); if(!b)return;
+    var mode=b.getAttribute("data-expand")||b.getAttribute("data-collapse"),want=b.hasAttribute("data-expand");
+    var o=LS.get("fh_open",{});
+    [].forEach.call(document.querySelectorAll('details.store[data-key^="'+mode+'|"]'),function(d){d.open=want;var k=d.getAttribute("data-key");if(want)o[k]=1;else delete o[k]});
+    LS.set("fh_open",o);
+  });
+  // Apps: always closed by default. Planner: remembered (closed by default).
+  $("plannerDD").open=!!LS.get("fh_planner_open",0);
+  $("appsCount").textContent=APPS.length+" apps";
+  // nav links open the target dropdown
+  [].forEach.call(document.querySelectorAll('nav a[href^="#"]'),function(a){a.addEventListener("click",function(){var id=a.getAttribute("href").slice(1);var dd=$(id+"DD");if(dd)dd.open=true;var sec=$(id);if(sec){var d2=sec.querySelector("details.secdd");if(d2)d2.open=true}})});
+
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 </script>
